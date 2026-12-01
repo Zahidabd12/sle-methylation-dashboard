@@ -283,54 +283,67 @@ def inject_custom_css() -> None:
             }}
 
             /* Clean Medical CpG Table */
+            .cpg-table-wrap {{
+                width: 100%;
+                overflow-x: auto;
+            }}
             .cpg-table {{
                 width: 100%;
-                border-collapse: collapse;
-                font-size: 0.84rem;
+                border-collapse: collapse !important;
+                border: none !important;
+                font-size: 0.83rem;
+                margin: 0 !important;
             }}
             .cpg-table thead th {{
                 text-align: left;
-                padding: 0.6rem 0.65rem;
-                background: {COLORS['bg']};
-                color: {COLORS['text_secondary']};
-                font-size: 0.72rem;
+                padding: 0.5rem 0.45rem !important;
+                background: {COLORS['bg']} !important;
+                color: {COLORS['text_secondary']} !important;
+                font-size: 0.7rem;
                 font-weight: 700;
                 text-transform: uppercase;
                 letter-spacing: 0.04em;
-                border-bottom: 1px solid {COLORS['border']};
+                border: none !important;
+                border-bottom: 1.5px solid {COLORS['border']} !important;
                 white-space: nowrap;
             }}
             .cpg-table thead th.num,
             .cpg-table tbody td.num {{
                 text-align: right;
                 font-variant-numeric: tabular-nums;
+                white-space: nowrap;
             }}
             .cpg-table tbody td {{
-                padding: 0.62rem 0.65rem;
-                border-bottom: 1px solid #F1F5F9;
+                padding: 0.48rem 0.45rem !important;
+                border: none !important;
+                border-bottom: 1px solid #F1F5F9 !important;
                 color: {COLORS['text_primary']};
                 vertical-align: middle;
+                background: transparent !important;
             }}
             .cpg-table tbody tr:last-child td {{
-                border-bottom: none;
+                border-bottom: none !important;
             }}
-            .cpg-table tbody tr:hover {{
-                background: #F8FAFC;
-            }}
-            .probe-code {{
-                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-                font-size: 0.8rem;
-                color: {COLORS['text_secondary']};
+            .cpg-table tbody tr:hover td {{
+                background: #F8FAFC !important;
             }}
             .gene-name {{
                 font-weight: 700;
                 color: {COLORS['text_primary']};
+                font-size: 0.84rem;
+                line-height: 1.2;
+            }}
+            .probe-code {{
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                font-size: 0.72rem;
+                color: {COLORS['text_muted']};
+                line-height: 1.2;
             }}
             .badge-sle {{
                 display: inline-block;
-                padding: 0.16rem 0.5rem;
+                padding: 0.14rem 0.48rem;
                 border-radius: 999px;
-                font-size: 0.73rem;
+                font-size: 0.72rem;
                 font-weight: 700;
                 background: {COLORS['rose_soft']};
                 color: {COLORS['rose']};
@@ -339,9 +352,9 @@ def inject_custom_css() -> None:
             }}
             .badge-ctrl {{
                 display: inline-block;
-                padding: 0.16rem 0.5rem;
+                padding: 0.14rem 0.48rem;
                 border-radius: 999px;
-                font-size: 0.73rem;
+                font-size: 0.72rem;
                 font-weight: 700;
                 background: {COLORS['emerald_soft']};
                 color: {COLORS['emerald']};
@@ -584,29 +597,29 @@ def render_cpg_profile_html(
 
         rows_html.append(
             f'<tr>'
-            f'<td><span class="probe-code">{html.escape(cpg_id)}</span></td>'
-            f'<td><span class="gene-name">{gene}</span></td>'
+            f'<td><div class="gene-name">{gene}</div><div class="probe-code">{html.escape(cpg_id)}</div></td>'
             f'<td class="num"><strong>{beta_str}</strong></td>'
             f'<td class="num">{ctrl_str}</td>'
             f'<td class="num">{sle_str}</td>'
-            f'<td>{dir_short}</td>'
-            f'<td>{badge_html}</td>'
+            f'<td style="white-space:nowrap;">{dir_short}</td>'
+            f'<td style="text-align:right;">{badge_html}</td>'
             f'</tr>'
         )
 
     return (
+        '<div class="cpg-table-wrap">'
         '<table class="cpg-table">'
         '<thead><tr>'
-        '<th>Probe</th>'
-        '<th>Gene</th>'
+        '<th>Gene / Probe</th>'
         '<th class="num">Patient β</th>'
         '<th class="num">Ctrl β</th>'
         '<th class="num">SLE β</th>'
         '<th>SLE Dir.</th>'
-        '<th>Signal</th>'
+        '<th class="num">Signal</th>'
         '</tr></thead>'
         f'<tbody>{"".join(rows_html)}</tbody>'
         '</table>'
+        '</div>'
         '<div class="table-footnote">'
         '<strong>β ∈ [0, 1]</strong> (0 = unmethylated, 1 = fully methylated). '
         'Reference <em>Ctrl β</em> and <em>SLE β</em> are computed strictly from the training fold.'
@@ -1056,7 +1069,7 @@ def main() -> None:
     # -----------------------------------------------------------------------
     # Step 3B: Explainability Chart & CpG Biomarker Panel Table
     # -----------------------------------------------------------------------
-    col_chart, col_table = st.columns([1.08, 1.0], gap="medium")
+    col_chart, col_table = st.columns([1.0, 1.05], gap="medium")
 
     with col_chart:
         with st.container(border=True):
