@@ -583,41 +583,35 @@ def render_cpg_profile_html(
         )
 
         rows_html.append(
-            f"""
-            <tr>
-                <td><span class="probe-code">{html.escape(cpg_id)}</span></td>
-                <td><span class="gene-name">{gene}</span></td>
-                <td class="num"><strong>{beta_str}</strong></td>
-                <td class="num">{ctrl_str}</td>
-                <td class="num">{sle_str}</td>
-                <td>{dir_short}</td>
-                <td>{badge_html}</td>
-            </tr>
-            """
+            f'<tr>'
+            f'<td><span class="probe-code">{html.escape(cpg_id)}</span></td>'
+            f'<td><span class="gene-name">{gene}</span></td>'
+            f'<td class="num"><strong>{beta_str}</strong></td>'
+            f'<td class="num">{ctrl_str}</td>'
+            f'<td class="num">{sle_str}</td>'
+            f'<td>{dir_short}</td>'
+            f'<td>{badge_html}</td>'
+            f'</tr>'
         )
 
-    return f"""
-    <table class="cpg-table">
-        <thead>
-            <tr>
-                <th>Probe</th>
-                <th>Gene</th>
-                <th class="num">Patient β</th>
-                <th class="num">Ctrl β</th>
-                <th class="num">SLE β</th>
-                <th>SLE Dir.</th>
-                <th>Signal</th>
-            </tr>
-        </thead>
-        <tbody>
-            {''.join(rows_html)}
-        </tbody>
-    </table>
-    <div class="table-footnote">
-        <strong>β ∈ [0, 1]</strong> (0 = unmethylated, 1 = fully methylated).
-        Reference <em>Ctrl β</em> and <em>SLE β</em> are computed strictly from the training fold.
-    </div>
-    """
+    return (
+        '<table class="cpg-table">'
+        '<thead><tr>'
+        '<th>Probe</th>'
+        '<th>Gene</th>'
+        '<th class="num">Patient β</th>'
+        '<th class="num">Ctrl β</th>'
+        '<th class="num">SLE β</th>'
+        '<th>SLE Dir.</th>'
+        '<th>Signal</th>'
+        '</tr></thead>'
+        f'<tbody>{"".join(rows_html)}</tbody>'
+        '</table>'
+        '<div class="table-footnote">'
+        '<strong>β ∈ [0, 1]</strong> (0 = unmethylated, 1 = fully methylated). '
+        'Reference <em>Ctrl β</em> and <em>SLE β</em> are computed strictly from the training fold.'
+        '</div>'
+    )
 
 
 def run_batch_predictions(
@@ -1093,15 +1087,13 @@ def main() -> None:
             contributions=result["contributions"],
         )
         st.markdown(
-            f"""
-            <div class="panel-card" style="min-height: 414px;">
-                <div class="section-heading">Selected CpG Methylation Profile</div>
-                <div class="section-caption">
-                    Patient β-values compared against training-fold Control &amp; SLE reference means
-                </div>
-                {table_html}
-            </div>
-            """,
+            '<div class="panel-card" style="min-height: 414px;">'
+            '<div class="section-heading">Selected CpG Methylation Profile</div>'
+            '<div class="section-caption">'
+            'Patient β-values compared against training-fold Control &amp; SLE reference means'
+            '</div>'
+            f'{table_html}'
+            '</div>',
             unsafe_allow_html=True,
         )
 
