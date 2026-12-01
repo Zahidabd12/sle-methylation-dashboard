@@ -10,6 +10,7 @@ Run:
 
 from __future__ import annotations
 
+import html
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +42,7 @@ COLORS = {
     "text_muted": "#64748B",
     "azure": "#0284C7",
     "azure_soft": "#E0F2FE",
+    "azure_border": "#BAE6FD",
     "emerald": "#059669",
     "emerald_soft": "#ECFDF5",
     "emerald_border": "#A7F3D0",
@@ -69,20 +71,32 @@ def inject_custom_css() -> None:
     st.markdown(
         f"""
         <style>
-            .stApp {{
-                background-color: {COLORS['bg']};
-                color: {COLORS['text_primary']};
+            /* Force clean light Slate & Azure surfaces even if OS uses dark mode */
+            html, body, .stApp {{
+                background-color: {COLORS['bg']} !important;
+                color: {COLORS['text_primary']} !important;
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }}
+            header[data-testid="stHeader"] {{
+                background-color: {COLORS['bg']} !important;
+                border-bottom: 1px solid {COLORS['border']};
+            }}
             section[data-testid="stSidebar"] {{
-                background-color: {COLORS['surface']};
-                border-right: 1px solid {COLORS['border']};
+                background-color: {COLORS['surface']} !important;
+                border-right: 1px solid {COLORS['border']} !important;
+            }}
+            section[data-testid="stSidebar"] * {{
+                color: {COLORS['text_primary']};
+            }}
+            section[data-testid="stSidebar"] .stCaption,
+            section[data-testid="stSidebar"] small {{
+                color: {COLORS['text_muted']} !important;
             }}
             #MainMenu, footer {{ visibility: hidden; }}
             .block-container {{
-                padding-top: 1.5rem;
-                padding-bottom: 2rem;
-                max-width: 1360px;
+                padding-top: 2.2rem !important;
+                padding-bottom: 2.2rem !important;
+                max-width: 1320px;
             }}
 
             /* Header Banner */
@@ -90,48 +104,52 @@ def inject_custom_css() -> None:
                 background: {COLORS['surface']};
                 border: 1px solid {COLORS['border']};
                 border-left: 4px solid {COLORS['azure']};
-                border-radius: 10px;
-                padding: 1.15rem 1.4rem;
-                margin-bottom: 1.25rem;
+                border-radius: 12px;
+                padding: 1.15rem 1.45rem;
+                margin-bottom: 1rem;
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
                 flex-wrap: wrap;
-                gap: 0.75rem;
+                gap: 0.85rem;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             }}
             .header-title {{
-                font-size: 1.38rem;
-                font-weight: 700;
+                font-size: 1.4rem;
+                font-weight: 800;
                 color: {COLORS['text_primary']};
                 margin: 0;
-                letter-spacing: -0.01em;
+                line-height: 1.25;
+                letter-spacing: -0.02em;
             }}
             .header-sub {{
                 font-size: 0.88rem;
                 color: {COLORS['text_secondary']};
-                margin: 0.2rem 0 0 0;
+                margin: 0.25rem 0 0 0;
             }}
             .pill-row {{
                 display: flex;
                 gap: 0.5rem;
                 flex-wrap: wrap;
+                align-items: center;
             }}
             .pill {{
                 display: inline-flex;
                 align-items: center;
                 gap: 0.35rem;
-                padding: 0.28rem 0.7rem;
+                padding: 0.32rem 0.78rem;
                 border-radius: 999px;
                 font-size: 0.78rem;
                 font-weight: 600;
                 border: 1px solid {COLORS['border']};
                 background: {COLORS['bg']};
                 color: {COLORS['text_secondary']};
+                white-space: nowrap;
             }}
             .pill-azure {{
                 background: {COLORS['azure_soft']};
                 color: {COLORS['azure']};
-                border-color: #BAE6FD;
+                border-color: {COLORS['azure_border']};
             }}
             .pill-emerald {{
                 background: {COLORS['emerald_soft']};
@@ -139,62 +157,18 @@ def inject_custom_css() -> None:
                 border-color: {COLORS['emerald_border']};
             }}
 
-            /* Comparison Cards */
-            .compare-card {{
-                background: {COLORS['surface']};
-                border: 1px solid {COLORS['border']};
-                border-radius: 12px;
-                padding: 1.35rem 1.5rem;
-                height: 100%;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-            }}
-            .card-kicker {{
-                font-size: 0.76rem;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                color: {COLORS['text_muted']};
-                margin-bottom: 0.45rem;
-            }}
-            .diagnosis-value {{
-                font-size: 1.85rem;
-                font-weight: 800;
-                letter-spacing: -0.02em;
-                margin: 0.1rem 0 0.65rem 0;
-                line-height: 1.15;
-            }}
-            .meta-grid {{
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 0.6rem;
-                margin-top: 0.85rem;
-                padding-top: 0.85rem;
-                border-top: 1px solid {COLORS['border']};
-            }}
-            .meta-item-label {{
-                font-size: 0.72rem;
-                font-weight: 600;
-                text-transform: uppercase;
-                letter-spacing: 0.04em;
-                color: {COLORS['text_muted']};
-            }}
-            .meta-item-value {{
-                font-size: 0.92rem;
-                font-weight: 600;
-                color: {COLORS['text_primary']};
-                margin-top: 0.1rem;
-            }}
-
             /* Status Banner */
             .status-banner {{
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                padding: 0.7rem 1rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                padding: 0.78rem 1.15rem;
                 border-radius: 10px;
                 font-weight: 700;
-                font-size: 0.92rem;
-                margin-bottom: 1.1rem;
+                font-size: 0.9rem;
+                margin-bottom: 1rem;
                 border: 1px solid transparent;
             }}
             .status-match {{
@@ -213,37 +187,182 @@ def inject_custom_css() -> None:
                 border-color: {COLORS['border']};
             }}
 
+            /* Comparison Cards (Symmetrical Height) */
+            .compare-card {{
+                background: {COLORS['surface']};
+                border: 1px solid {COLORS['border']};
+                border-radius: 12px;
+                padding: 1.35rem 1.5rem;
+                min-height: 252px;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            }}
+            .card-kicker {{
+                font-size: 0.74rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: {COLORS['text_muted']};
+                margin-bottom: 0.4rem;
+            }}
+            .diagnosis-value {{
+                font-size: 1.75rem;
+                font-weight: 800;
+                letter-spacing: -0.02em;
+                margin: 0.05rem 0 0.2rem 0;
+                line-height: 1.15;
+            }}
+            .diagnosis-sub {{
+                font-size: 0.85rem;
+                color: {COLORS['text_secondary']};
+                margin-bottom: 0.55rem;
+            }}
+            .meta-grid {{
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.7rem 1rem;
+                margin-top: 0.75rem;
+                padding-top: 0.85rem;
+                border-top: 1px solid {COLORS['border']};
+            }}
+            .meta-item-label {{
+                font-size: 0.7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                color: {COLORS['text_muted']};
+            }}
+            .meta-item-value {{
+                font-size: 0.9rem;
+                font-weight: 600;
+                color: {COLORS['text_primary']};
+                margin-top: 0.12rem;
+            }}
+
             /* Probability Bar */
             .prob-track {{
                 width: 100%;
-                height: 10px;
+                height: 9px;
                 background: #E2E8F0;
                 border-radius: 999px;
                 overflow: hidden;
-                margin: 0.45rem 0 0.35rem 0;
+                margin: 0.35rem 0 0.15rem 0;
             }}
             .prob-fill {{
                 height: 100%;
                 border-radius: 999px;
-                transition: width 0.3s ease;
             }}
             .prob-row {{
                 display: flex;
                 justify-content: space-between;
                 align-items: baseline;
-                font-size: 0.86rem;
+                font-size: 0.84rem;
                 color: {COLORS['text_secondary']};
+            }}
+
+            /* Bottom Section Cards */
+            .panel-card {{
+                background: {COLORS['surface']};
+                border: 1px solid {COLORS['border']};
+                border-radius: 12px;
+                padding: 1.25rem 1.4rem;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             }}
             .section-heading {{
                 font-size: 1.02rem;
                 font-weight: 700;
                 color: {COLORS['text_primary']};
-                margin: 0.25rem 0 0.6rem 0;
+                margin: 0 0 0.2rem 0;
             }}
             .section-caption {{
-                font-size: 0.83rem;
+                font-size: 0.82rem;
                 color: {COLORS['text_muted']};
-                margin: -0.35rem 0 0.75rem 0;
+                margin: 0 0 0.85rem 0;
+            }}
+
+            /* Clean Medical CpG Table */
+            .cpg-table {{
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.84rem;
+            }}
+            .cpg-table thead th {{
+                text-align: left;
+                padding: 0.6rem 0.65rem;
+                background: {COLORS['bg']};
+                color: {COLORS['text_secondary']};
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                border-bottom: 1px solid {COLORS['border']};
+                white-space: nowrap;
+            }}
+            .cpg-table thead th.num,
+            .cpg-table tbody td.num {{
+                text-align: right;
+                font-variant-numeric: tabular-nums;
+            }}
+            .cpg-table tbody td {{
+                padding: 0.62rem 0.65rem;
+                border-bottom: 1px solid #F1F5F9;
+                color: {COLORS['text_primary']};
+                vertical-align: middle;
+            }}
+            .cpg-table tbody tr:last-child td {{
+                border-bottom: none;
+            }}
+            .cpg-table tbody tr:hover {{
+                background: #F8FAFC;
+            }}
+            .probe-code {{
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                font-size: 0.8rem;
+                color: {COLORS['text_secondary']};
+            }}
+            .gene-name {{
+                font-weight: 700;
+                color: {COLORS['text_primary']};
+            }}
+            .badge-sle {{
+                display: inline-block;
+                padding: 0.16rem 0.5rem;
+                border-radius: 999px;
+                font-size: 0.73rem;
+                font-weight: 700;
+                background: {COLORS['rose_soft']};
+                color: {COLORS['rose']};
+                border: 1px solid {COLORS['rose_border']};
+                white-space: nowrap;
+            }}
+            .badge-ctrl {{
+                display: inline-block;
+                padding: 0.16rem 0.5rem;
+                border-radius: 999px;
+                font-size: 0.73rem;
+                font-weight: 700;
+                background: {COLORS['emerald_soft']};
+                color: {COLORS['emerald']};
+                border: 1px solid {COLORS['emerald_border']};
+                white-space: nowrap;
+            }}
+            .table-footnote {{
+                font-size: 0.77rem;
+                color: {COLORS['text_muted']};
+                margin-top: 0.85rem;
+                padding-top: 0.65rem;
+                border-top: 1px solid #F1F5F9;
+                line-height: 1.45;
+            }}
+            /* Soften Streamlit native bordered containers to match cards */
+            div[data-testid="stVerticalBlockBorderWrapper"] {{
+                background: {COLORS['surface']} !important;
+                border: 1px solid {COLORS['border']} !important;
+                border-radius: 12px !important;
+                padding: 0.35rem 0.55rem !important;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
             }}
         </style>
         """,
@@ -332,7 +451,6 @@ def run_inference_and_explain(
     pred_int = int(sle_prob >= threshold)
     pred_label = artifact["class_labels"][pred_int]
 
-    # Per-probe explainability
     if hasattr(model, "coef_"):
         coefs = np.asarray(model.coef_).ravel()
         contributions = (x_scaled.ravel() * coefs).astype(float)
@@ -395,6 +513,7 @@ def build_contribution_chart(
             marker=dict(color=bar_colors, line=dict(width=0)),
             text=text_labels,
             textposition="outside",
+            textfont=dict(size=11.5, color=COLORS["text_primary"]),
             cliponaxis=False,
             hovertemplate=(
                 "<b>%{customdata[0]}</b> (%{customdata[1]})<br>"
@@ -406,16 +525,16 @@ def build_contribution_chart(
     )
 
     max_abs = max(float(df_plot["abs_contrib"].max()), 0.25)
-    pad = max_abs * 0.30
+    pad = max_abs * 0.32
 
     fig.add_vline(x=0, line_width=1.5, line_color="#94A3B8")
     fig.update_layout(
-        height=315,
-        margin=dict(l=10, r=42, t=12, b=36),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
+        height=318,
+        margin=dict(l=6, r=36, t=10, b=42),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
         xaxis=dict(
-            title="Contribution to SLE Prediction (Log-Odds)  ← Healthy Control | SLE →",
+            title="Log-Odds Impact  (← Healthy Control  |  SLE →)",
             title_font=dict(size=11.5, color=COLORS["text_secondary"]),
             tickfont=dict(size=11, color=COLORS["text_muted"]),
             range=[-(max_abs + pad), max_abs + pad],
@@ -435,39 +554,70 @@ def build_contribution_chart(
     return fig
 
 
-def build_cpg_profile_table(
+def render_cpg_profile_html(
     selected_cpgs: list[str],
     cpg_metadata: dict[str, dict[str, Any]],
     imputed_betas: np.ndarray,
     missing_mask: np.ndarray,
     contributions: np.ndarray,
-) -> pd.DataFrame:
-    """Build a compact clinical biomarker table comparing patient beta vs reference."""
-    rows = []
+) -> str:
+    """Render a crisp, zero-scroll medical HTML table for the selected CpG panel."""
+    rows_html: list[str] = []
     for cpg_id, beta_val, is_missing, contrib in zip(
         selected_cpgs, imputed_betas, missing_mask, contributions
     ):
         meta = cpg_metadata.get(cpg_id, {})
+        gene = html.escape(str(meta.get("gene", "—")))
         ctrl_ref = meta.get("healthy_mean_beta", np.nan)
         sle_ref = meta.get("sle_mean_beta", np.nan)
-        direction = meta.get("direction", "Hypomethylated in SLE")
-        dir_short = "↓ Hypo in SLE" if "Hypo" in direction else "↑ Hyper in SLE"
+        direction = str(meta.get("direction", "Hypomethylated in SLE"))
+        dir_short = "↓ Hypo" if "Hypo" in direction else "↑ Hyper"
 
         beta_str = f"{beta_val:.3f}*" if is_missing else f"{beta_val:.3f}"
-        signal = "→ SLE" if contrib >= 0 else "→ Control"
-
-        rows.append(
-            {
-                "CpG Probe": cpg_id,
-                "Host Gene": meta.get("gene", "—"),
-                "Patient β": beta_str,
-                "Ref. Ctrl β": f"{ctrl_ref:.3f}" if not np.isnan(ctrl_ref) else "—",
-                "Ref. SLE β": f"{sle_ref:.3f}" if not np.isnan(sle_ref) else "—",
-                "SLE Direction": dir_short,
-                "Signal": signal,
-            }
+        ctrl_str = f"{ctrl_ref:.3f}" if not np.isnan(ctrl_ref) else "—"
+        sle_str = f"{sle_ref:.3f}" if not np.isnan(sle_ref) else "—"
+        badge_html = (
+            '<span class="badge-sle">→ SLE</span>'
+            if contrib >= 0
+            else '<span class="badge-ctrl">→ Control</span>'
         )
-    return pd.DataFrame(rows)
+
+        rows_html.append(
+            f"""
+            <tr>
+                <td><span class="probe-code">{html.escape(cpg_id)}</span></td>
+                <td><span class="gene-name">{gene}</span></td>
+                <td class="num"><strong>{beta_str}</strong></td>
+                <td class="num">{ctrl_str}</td>
+                <td class="num">{sle_str}</td>
+                <td>{dir_short}</td>
+                <td>{badge_html}</td>
+            </tr>
+            """
+        )
+
+    return f"""
+    <table class="cpg-table">
+        <thead>
+            <tr>
+                <th>Probe</th>
+                <th>Gene</th>
+                <th class="num">Patient β</th>
+                <th class="num">Ctrl β</th>
+                <th class="num">SLE β</th>
+                <th>SLE Dir.</th>
+                <th>Signal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {''.join(rows_html)}
+        </tbody>
+    </table>
+    <div class="table-footnote">
+        <strong>β ∈ [0, 1]</strong> (0 = unmethylated, 1 = fully methylated).
+        Reference <em>Ctrl β</em> and <em>SLE β</em> are computed strictly from the training fold.
+    </div>
+    """
 
 
 def run_batch_predictions(
@@ -535,10 +685,10 @@ def main() -> None:
             "Model artifact (`model_artifact.joblib`) or held-out test samples "
             "(`held_out_test_samples.csv`) were not found in the workspace."
         )
-        if st.button(
-            "Generate Demo Artifacts Now", type="primary", use_container_width=False
-        ):
-            with st.spinner("Training leak-free donor-grouped fold and exporting artifacts..."):
+        if st.button("Generate Demo Artifacts Now", type="primary"):
+            with st.spinner(
+                "Training leak-free donor-grouped fold and exporting artifacts..."
+            ):
                 build_and_export_demo_artifacts(output_dir=BASE_DIR)
             st.rerun()
         st.info("Alternatively, run `python export_demo_artifacts.py` in your terminal.")
@@ -556,11 +706,11 @@ def main() -> None:
     with st.sidebar:
         st.markdown(
             f"""
-            <div style="padding-bottom: 0.5rem; border-bottom: 1px solid {COLORS['border']}; margin-bottom: 0.9rem;">
+            <div style="padding-bottom: 0.6rem; border-bottom: 1px solid {COLORS['border']}; margin-bottom: 0.9rem;">
                 <div style="font-size: 1.05rem; font-weight: 800; color: {COLORS['text_primary']};">
                     Clinical Inference Controls
                 </div>
-                <div style="font-size: 0.78rem; color: {COLORS['text_muted']};">
+                <div style="font-size: 0.78rem; color: {COLORS['text_muted']}; margin-top: 0.15rem;">
                     GSE249639 • Leak-Free Fold Pipeline
                 </div>
             </div>
@@ -568,7 +718,6 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
-        # Model Selector
         model_names = list(artifact["classifiers"].keys())
         selected_model = st.radio(
             "Classification Model",
@@ -587,7 +736,6 @@ def main() -> None:
 
         st.divider()
 
-        # Input Mode
         input_mode = st.radio(
             "Test Sample Source",
             options=["Built-in Held-Out Test Sample", "Upload Patient CSV"],
@@ -676,7 +824,9 @@ def main() -> None:
                     sid = r.get("sample_id", f"Patient #{idx + 1}")
                     did = r.get("donor_id", "")
                     sub = r.get("monocyte_subset", "")
-                    suffix = " | ".join(str(x) for x in [did, sub] if pd.notna(x) and str(x).strip())
+                    suffix = " | ".join(
+                        str(x) for x in [did, sub] if pd.notna(x) and str(x).strip()
+                    )
                     row_labels.append(f"{sid} ({suffix})" if suffix else str(sid))
 
                 chosen_row = st.selectbox(
@@ -715,18 +865,23 @@ def main() -> None:
         threshold=threshold,
     )
 
-    sample_id = str(sample_row.get("sample_id", f"Sample #{selected_row_idx + 1}"))
-    donor_id = (
+    sample_id = html.escape(
+        str(sample_row.get("sample_id", f"Sample #{selected_row_idx + 1}"))
+    )
+    donor_id = html.escape(
         str(sample_row["donor_id"])
         if "donor_id" in sample_row and pd.notna(sample_row["donor_id"])
         else "Not Provided"
     )
-    monocyte_subset = (
+    monocyte_subset_raw = (
         str(sample_row["monocyte_subset"])
         if "monocyte_subset" in sample_row and pd.notna(sample_row["monocyte_subset"])
         else "Not Specified"
     )
-    subset_full = SUBSET_DESCRIPTIONS.get(monocyte_subset, monocyte_subset)
+    monocyte_subset = html.escape(monocyte_subset_raw)
+    subset_full = html.escape(
+        SUBSET_DESCRIPTIONS.get(monocyte_subset_raw, monocyte_subset_raw)
+    )
     actual_label = normalize_clinical_label(sample_row.get("actual_label", None))
 
     pred_label = result["pred_label"]
@@ -741,21 +896,20 @@ def main() -> None:
         f"""
         <div class="header-card">
             <div>
-                <h1 class="header-title">SLE DNA Methylation Clinical Classifier</h1>
-                <p class="header-sub">
+                <div class="header-title">SLE DNA Methylation Clinical Classifier</div>
+                <div class="header-sub">
                     Sorted Monocyte Epigenetic Inference Simulation &bull; GSE249639 ({len(selected_cpgs)}-CpG Panel)
-                </p>
+                </div>
             </div>
             <div class="pill-row">
                 <span class="pill pill-emerald">✓ Leak-Free Donor Split (0% Overlap)</span>
-                <span class="pill pill-azure">Model: {selected_model}</span>
+                <span class="pill pill-azure">Model: {html.escape(selected_model)}</span>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Edge-case non-blocking warnings
     if result["out_of_range"]:
         st.warning(
             "One or more input methylation values fall outside the expected β-value range [0, 1]. "
@@ -785,7 +939,7 @@ def main() -> None:
             f"""
             <div class="status-banner status-match">
                 <span>✓ MATCH / CORRECT CLASSIFICATION</span>
-                <span>Predicted {pred_label} aligns with Actual Clinical Diagnosis ({actual_label})</span>
+                <span>Predicted {html.escape(pred_label)} aligns with Actual Clinical Diagnosis ({html.escape(actual_label)})</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -795,7 +949,7 @@ def main() -> None:
             f"""
             <div class="status-banner status-mismatch">
                 <span>✕ MISMATCH DETECTED</span>
-                <span>Model predicted {pred_label} (SLE Prob: {sle_prob_pct:.1f}%) vs. Actual Diagnosis ({actual_label})</span>
+                <span>Model predicted {html.escape(pred_label)} (SLE Prob: {sle_prob_pct:.1f}%) vs. Actual Diagnosis ({html.escape(actual_label)})</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -809,13 +963,16 @@ def main() -> None:
     with col_actual:
         if actual_label == "SLE":
             actual_color = COLORS["rose"]
-            actual_display = "SLE (Systemic Lupus Erythematosus)"
+            actual_display = "SLE"
+            actual_subtitle = "Systemic Lupus Erythematosus"
         elif actual_label == "Healthy Control":
             actual_color = COLORS["emerald"]
             actual_display = "Healthy Control"
+            actual_subtitle = "Non-SLE Reference Donor"
         else:
             actual_color = COLORS["text_muted"]
             actual_display = "Ground Truth: Not Provided"
+            actual_subtitle = "Unlabeled external test sample"
 
         age_str = (
             f"{int(sample_row['age'])} yrs"
@@ -823,7 +980,7 @@ def main() -> None:
             else "—"
         )
         sex_str = (
-            str(sample_row["sex"])
+            html.escape(str(sample_row["sex"]))
             if "sex" in sample_row and pd.notna(sample_row["sex"])
             else "—"
         )
@@ -831,10 +988,10 @@ def main() -> None:
         st.markdown(
             f"""
             <div class="compare-card">
-                <div class="card-kicker">Actual Clinical Diagnosis (Ground Truth)</div>
-                <div class="diagnosis-value" style="color: {actual_color};">{actual_display}</div>
-                <div style="font-size: 0.85rem; color: {COLORS['text_secondary']};">
-                    Sample ID: <strong>{sample_id}</strong>
+                <div>
+                    <div class="card-kicker">Actual Clinical Diagnosis (Ground Truth)</div>
+                    <div class="diagnosis-value" style="color: {actual_color};">{actual_display}</div>
+                    <div class="diagnosis-sub">{actual_subtitle} &bull; Sample <strong>{sample_id}</strong></div>
                 </div>
                 <div class="meta-grid">
                     <div>
@@ -866,14 +1023,16 @@ def main() -> None:
         st.markdown(
             f"""
             <div class="compare-card">
-                <div class="card-kicker">Model Prediction ({selected_model})</div>
-                <div class="diagnosis-value" style="color: {pred_color};">{pred_label}</div>
-                <div class="prob-row">
-                    <span>Predicted SLE Probability</span>
-                    <strong style="font-size: 1.05rem; color: {COLORS['text_primary']};">{sle_prob_pct:.1f}%</strong>
-                </div>
-                <div class="prob-track">
-                    <div class="prob-fill" style="width: {min(max(sle_prob_pct, 1.5), 100.0):.1f}%; background: {bar_color};"></div>
+                <div>
+                    <div class="card-kicker">Model Prediction ({html.escape(selected_model)})</div>
+                    <div class="diagnosis-value" style="color: {pred_color};">{html.escape(pred_label)}</div>
+                    <div class="prob-row">
+                        <span>Predicted SLE Probability</span>
+                        <strong style="font-size: 1.02rem; color: {COLORS['text_primary']};">{sle_prob_pct:.1f}%</strong>
+                    </div>
+                    <div class="prob-track">
+                        <div class="prob-fill" style="width: {min(max(sle_prob_pct, 1.5), 100.0):.1f}%; background: {bar_color};"></div>
+                    </div>
                 </div>
                 <div class="meta-grid">
                     <div>
@@ -898,12 +1057,12 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
-    st.markdown("<div style='height: 1.15rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 1.05rem;'></div>", unsafe_allow_html=True)
 
     # -----------------------------------------------------------------------
     # Step 3B: Explainability Chart & CpG Biomarker Panel Table
     # -----------------------------------------------------------------------
-    col_chart, col_table = st.columns([1.15, 1.0], gap="medium")
+    col_chart, col_table = st.columns([1.08, 1.0], gap="medium")
 
     with col_chart:
         with st.container(border=True):
@@ -912,7 +1071,7 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
             st.markdown(
-                f"<div class='section-caption'>{result['explain_method']}</div>",
+                f"<div class='section-caption'>{html.escape(result['explain_method'])}</div>",
                 unsafe_allow_html=True,
             )
             fig = build_contribution_chart(
@@ -921,35 +1080,30 @@ def main() -> None:
                 imputed_betas=result["imputed_betas"],
                 contributions=result["contributions"],
             )
-            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(
+                fig, use_container_width=True, config={"displayModeBar": False}
+            )
 
     with col_table:
-        with st.container(border=True):
-            st.markdown(
-                "<div class='section-heading'>Selected CpG Methylation Profile</div>",
-                unsafe_allow_html=True,
-            )
-            st.markdown(
-                "<div class='section-caption'>Patient β-values compared against training-fold Control &amp; SLE reference means</div>",
-                unsafe_allow_html=True,
-            )
-            profile_df = build_cpg_profile_table(
-                selected_cpgs=selected_cpgs,
-                cpg_metadata=cpg_metadata,
-                imputed_betas=result["imputed_betas"],
-                missing_mask=result["missing_mask"],
-                contributions=result["contributions"],
-            )
-            st.dataframe(
-                profile_df,
-                use_container_width=True,
-                hide_index=True,
-                height=265,
-            )
-            st.caption(
-                "β ∈ [0, 1]: 0 = fully unmethylated, 1 = fully methylated. "
-                "Type I IFN genes characteristically exhibit hypomethylation in SLE monocytes."
-            )
+        table_html = render_cpg_profile_html(
+            selected_cpgs=selected_cpgs,
+            cpg_metadata=cpg_metadata,
+            imputed_betas=result["imputed_betas"],
+            missing_mask=result["missing_mask"],
+            contributions=result["contributions"],
+        )
+        st.markdown(
+            f"""
+            <div class="panel-card" style="min-height: 414px;">
+                <div class="section-heading">Selected CpG Methylation Profile</div>
+                <div class="section-caption">
+                    Patient β-values compared against training-fold Control &amp; SLE reference means
+                </div>
+                {table_html}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     # -----------------------------------------------------------------------
     # Optional Multi-Row Batch Summary (for Uploaded Multi-Patient CSVs)
